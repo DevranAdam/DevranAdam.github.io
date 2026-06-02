@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalori Takip Sistemi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-blur bg-1"></div>
+  <div class="bg-blur bg-2"></div>
+
+  <main class="app-shell">
+    <header class="topbar card">
+      <div>
+        <p class="eyebrow">Kalori Takip Sistemi</p>
+        <h1>Akıllı, şık ve mobil uyumlu beslenme paneli</h1>
+        <p class="muted">Kalori, makro, öğün ve geçmiş takibini tek ekranda yönet.</p>
+      </div>
+      <div class="topbar-actions">
+        <label class="date-pill">
+          <span>Tarih</span>
+          <input type="date" id="datePicker" />
+        </label>
+        <button id="resetDayBtn" class="btn btn-ghost">Bugünü Sıfırla</button>
+      </div>
+    </header>
+
+    <section class="grid-layout">
+      <section class="card profile-card">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Profil ve Hedef</p>
+            <h2>Günlük ihtiyacını hesapla</h2>
+          </div>
+          <span class="badge">Harris-Benedict</span>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            Cinsiyet
+            <select id="gender">
+              <option value="male">Erkek</option>
+              <option value="female">Kadın</option>
+            </select>
+          </label>
+          <label>
+            Yaş
+            <input type="number" id="age" min="10" max="100" value="22" />
+          </label>
+          <label>
+            Boy (cm)
+            <input type="number" id="height" min="120" max="230" value="175" />
+          </label>
+          <label>
+            Kilo (kg)
+            <input type="number" id="weight" min="30" max="300" value="75" />
+          </label>
+          <label>
+            Aktivite
+            <select id="activity">
+              <option value="1.2">Hareketsiz</option>
+              <option value="1.375">Hafif aktif</option>
+              <option value="1.55" selected>Orta aktif</option>
+              <option value="1.725">Çok aktif</option>
+            </select>
+          </label>
+          <label>
+            Hedef
+            <select id="goal">
+              <option value="-350">Kilo ver</option>
+              <option value="0" selected>Sabit kal</option>
+              <option value="250">Kas yap / Kilo al</option>
+            </select>
+          </label>
+        </div>
+
+        <button id="calcBtn" class="btn btn-primary">Hedefi Hesapla</button>
+
+        <div class="mini-stats">
+          <div>
+            <span>Günlük hedef</span>
+            <strong id="targetCalories">0 kcal</strong>
+          </div>
+          <div>
+            <span>Protein</span>
+            <strong id="targetProtein">0 g</strong>
+          </div>
+          <div>
+            <span>Karbonhidrat</span>
+            <strong id="targetCarbs">0 g</strong>
+          </div>
+          <div>
+            <span>Yağ</span>
+            <strong id="targetFat">0 g</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="card summary-card">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Dashboard</p>
+            <h2>Günlük özet</h2>
+          </div>
+          <span class="badge success" id="statusBadge">Hazır</span>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-box accent">
+            <span>Alınan Kalori</span>
+            <strong id="consumedCalories">0</strong>
+            <small>kcal</small>
+          </div>
+          <div class="summary-box">
+            <span>Kalan Kalori</span>
+            <strong id="remainingCalories">0</strong>
+            <small>kcal</small>
+          </div>
+          <div class="summary-box">
+            <span>Protein</span>
+            <strong id="consumedProtein">0</strong>
+            <small>g</small>
+          </div>
+          <div class="summary-box">
+            <span>Karbonhidrat</span>
+            <strong id="consumedCarbs">0</strong>
+            <small>g</small>
+          </div>
+          <div class="summary-box">
+            <span>Yağ</span>
+            <strong id="consumedFat">0</strong>
+            <small>g</small>
+          </div>
+          <div class="summary-box">
+            <span>Beslenme Skoru</span>
+            <strong id="nutritionScore">0</strong>
+            <small>/100</small>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="macroChart"></canvas>
+        </div>
+      </section>
+    </section>
+
+    <section class="grid-layout lower-grid">
+      <section class="card search-card">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Besin Arama</p>
+            <h2>Anlık sonuçlar</h2>
+          </div>
+          <span class="badge">API + Yerel Yedek</span>
+        </div>
+
+        <div class="search-box">
+          <input id="foodSearch" type="text" placeholder="Tavuk, pirinç, yumurta, elma..." autocomplete="off" />
+          <button id="clearSearchBtn" class="btn btn-ghost small">Temizle</button>
+        </div>
+        <p class="hint">Arama yazdıkça alttaki sonuçlar güncellenir. USDA API kullanılabilir değilse örnek veri devreye girer.</p>
+
+        <div id="searchResults" class="results-list"></div>
+      </section>
+
+      <section class="card add-card">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Öğün Ekle</p>
+            <h2>Gramaj ve porsiyon hesabı</h2>
+          </div>
+          <span class="badge info" id="selectedFoodBadge">Besin seçilmedi</span>
+        </div>
+
+        <div class="selected-food" id="selectedFoodInfo">
+          <p class="muted">Bir besin seç, sonra gramaj ve öğün gir.</p>
+        </div>
+
+        <div class="form-grid compact">
+          <label>
+            Öğün
+            <select id="mealType">
+              <option>Kahvaltı</option>
+              <option>Öğle Yemeği</option>
+              <option>Akşam Yemeği</option>
+              <option>Atıştırmalık</option>
+            </select>
+          </label>
+          <label>
+            Gramaj (g)
+            <input type="number" id="grams" min="1" value="150" />
+          </label>
+        </div>
+
+        <div class="portion-preview" id="portionPreview">
+          0 kcal • 0 g protein • 0 g karbonhidrat • 0 g yağ
+        </div>
+
+        <button id="addFoodBtn" class="btn btn-primary">Öğüne Ekle</button>
+      </section>
+    </section>
+
+    <section class="card log-card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Günlük Kayıt</p>
+          <h2>Bugün yediklerin</h2>
+        </div>
+        <span class="badge">Yerel kayıt</span>
+      </div>
+      <div id="mealList" class="meal-list"></div>
+    </section>
+
+    <section class="card history-card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Geçmiş Takibi</p>
+          <h2>Seçili günün özeti</h2>
+        </div>
+        <span class="badge warning">Takvim</span>
+      </div>
+      <div class="history-grid">
+        <div class="history-box">
+          <span>Tarih</span>
+          <strong id="historyDate">-</strong>
+        </div>
+        <div class="history-box">
+          <span>Toplam Kalori</span>
+          <strong id="historyCalories">0</strong>
+        </div>
+        <div class="history-box">
+          <span>Hedefe Uyum</span>
+          <strong id="historyCompliance">0%</strong>
+        </div>
+        <div class="history-box">
+          <span>Öğün Sayısı</span>
+          <strong id="historyMeals">0</strong>
+        </div>
+      </div>
+      <div id="historyNotes" class="history-notes">Bir tarih seç ve o güne ait kayıtları gör.</div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
